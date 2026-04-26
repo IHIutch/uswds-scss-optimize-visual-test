@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>USWDS - develop vs optimize-scss-compilation</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: system-ui, sans-serif;
+    }
+
+    header {
+      padding: .75rem 1rem;
+      background: #1b1b1b;
+      color: #fff;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    header .legend {
+      font-size: .85rem;
+      opacity: .8;
+    }
+
+    .panes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: calc(100vh - 48px);
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      border-right: 2px solid #1b1b1b;
+      min-width: 0;
+    }
+
+    .pane:last-child {
+      border-right: none;
+    }
+
+    .pane-label {
+      padding: .5rem 1rem;
+      background: #f0f0f0;
+      font-family: monospace;
+      font-size: .85rem;
+      border-bottom: 1px solid #dfe1e2;
+    }
+
+    .pane-label.develop {
+      background: #e7f6f8;
+    }
+
+    .pane-label.optimize {
+      background: #ecf3ec;
+    }
+
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>USWDS visual diff</h1>
+    <span class="legend">Left: <strong>develop</strong> &middot; Right: <strong>optimize-scss-compilation</strong>
+      &middot; scroll either pane to compare</span>
+  </header>
+  <div class="panes">
+    <div class="pane">
+      <div class="pane-label develop">develop / uswds-develop.css</div>
+      <iframe src="components.html?css=develop" id="left"></iframe>
+    </div>
+    <div class="pane">
+      <div class="pane-label optimize">optimize-scss-compilation / uswds-optimize.css</div>
+      <iframe src="components.html?css=optimize" id="right"></iframe>
+    </div>
+  </div>
+  <script>
+    // Synchronize scroll between iframes for easier visual diffing
+    const left = document.getElementById('left');
+    const right = document.getElementById('right');
+    let syncing = false;
+    function bindScroll(src, dst) {
+      src.contentWindow.addEventListener('scroll', () => {
+        if (syncing) return;
+        syncing = true;
+        dst.contentWindow.scrollTo(src.contentWindow.scrollX, src.contentWindow.scrollY);
+        requestAnimationFrame(() => { syncing = false; });
+      });
+    }
+    function init() {
+      try { bindScroll(left, right); bindScroll(right, left); } catch (e) { }
+    }
+    left.addEventListener('load', init);
+    right.addEventListener('load', init);
+  </script>
+</body>
+
+</html>
